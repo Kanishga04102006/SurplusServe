@@ -1,16 +1,91 @@
-# React + Vite
+# SurplusServe
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+SurplusServe is a full-stack web application that helps food providers, NGOs, and administrators coordinate surplus food redistribution efficiently. The platform supports secure authentication, food donation management, pickup requests, reporting, and role-based dashboards.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Role-based access for Admin, Food Provider, and NGO users
+- Food donation posting and management
+- Pickup request workflow
+- Admin monitoring and activity logs
+- Notifications and reporting
+- Responsive dashboard experience for desktop and mobile
 
-## React Compiler
+## Project Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- backend/: Express.js API, MongoDB connection, authentication, routes, and models
+- frontend/: React + Vite client application with role-based pages and UI components
 
-## Expanding the Oxlint configuration
+## Tech Stack
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+### Backend
+- Node.js
+- Express.js
+- MongoDB with Mongoose
+- JWT authentication
+- Multer for file uploads
+- Helmet, CORS, and rate limiting
+
+### Frontend
+- React
+- Vite
+- React Router
+- React Toastify
+- Leaflet / Recharts
+
+## Prerequisites
+
+- Node.js 18+ recommended
+- MongoDB instance or connection URI
+
+## Environment Setup
+
+Create a .env file in the backend directory with the following variables:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secret_key
+ALLOWED_ORIGINS=http://localhost:5173
+```
+
+## Installation
+
+### Backend
+
+```bash
+cd backend
+npm install
+npm run dev
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend will typically run on http://localhost:5173 and the backend API on http://localhost:5000.
+
+## Available Scripts
+
+### Backend
+- npm run dev: start the API with nodemon
+- npm start: start the API in production mode
+
+### Frontend
+- npm run dev: start the Vite development server
+- npm run build: build the production bundle
+- npm run preview: preview the production build
+
+## Notes
+
+- The repository intentionally excludes only node_modules so the project files remain portable.
+- Uploads are stored under the backend uploads directory.
+
+## License
+
+This project is for educational and demonstration purposes.
