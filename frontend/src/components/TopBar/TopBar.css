@@ -1,0 +1,76 @@
+.topbar {
+  height: var(--topbar-height);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-4);
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+}
+
+.topbar__left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1;
+}
+
+.topbar__search {
+  max-width: 400px;
+  width: 100%;
+}
+
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.topbar__btn {
+  position: relative;
+  color: var(--color-text-secondary);
+}
+
+.topbar__btn:hover, .topbar__btn.active {
+  color: var(--color-text-primary);
+  background: var(--color-surface-2);
+}
+
+.topbar__notif-wrapper,
+.topbar__profile-wrapper {
+  position: relative;
+}
+
+.topbar__profile-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 2px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  transition: border-color var(--transition-fast);
+}
+
+.topbar__profile-btn:hover,
+.topbar__profile-btn:focus {
+  border-color: var(--color-primary-light);
+  outline: none;
+}
+
+.topbar__auth-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0 var(--space-2);
+  }
+  .topbar__search {
+    display: none; /* Hide on small mobile, show via icon if needed */
+  }
+}

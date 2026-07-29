@@ -1,0 +1,312 @@
+.auth-page {
+  display: flex;
+  min-height: 100vh;
+  background: var(--color-surface);
+}
+
+.auth-page__brand {
+  flex: 1;
+  background: linear-gradient(135deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--space-8);
+}
+
+/* Decorative circles */
+.auth-page__brand::before,
+.auth-page__brand::after {
+  content: '';
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.auth-page__brand::before {
+  width: 800px;
+  height: 800px;
+  top: -200px;
+  left: -200px;
+}
+
+.auth-page__brand::after {
+  width: 600px;
+  height: 600px;
+  bottom: -100px;
+  right: -100px;
+}
+
+.auth-page__brand-content {
+  position: relative;
+  z-index: 10;
+  max-width: 480px;
+}
+
+.auth-page__form-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-4);
+  background: var(--color-bg);
+}
+
+.auth-form-wrapper {
+  width: 100%;
+  max-width: 440px;
+  background: var(--color-surface);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--color-border);
+}
+
+.auth-title {
+  font-size: var(--text-section);
+  font-weight: var(--weight-bold);
+  color: var(--color-text-primary);
+  margin-bottom: var(--space-1);
+}
+
+.auth-subtitle {
+  font-size: var(--text-body);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-5);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+}
+
+.auth-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding-left: 28px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.checkbox-container input {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+  height: 0;
+  width: 0;
+}
+
+.checkmark {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+  height: 18px;
+  width: 18px;
+  background-color: var(--color-surface-2);
+  border: 1.5px solid var(--color-border);
+  border-radius: 4px;
+  transition: all var(--transition-fast);
+}
+
+.checkbox-container:hover input ~ .checkmark {
+  border-color: var(--color-primary-light);
+}
+
+.checkbox-container input:checked ~ .checkmark {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.checkmark:after {
+  content: "";
+  position: absolute;
+  display: none;
+}
+
+.checkbox-container input:checked ~ .checkmark:after {
+  display: block;
+}
+
+.checkbox-container .checkmark:after {
+  left: 5px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid white;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.auth-footer {
+  margin-top: var(--space-5);
+  text-align: center;
+  font-size: var(--text-label);
+}
+
+.hover-underline:hover {
+  text-decoration: underline;
+}
+
+/* REGISTER STEPS & METER */
+.auth-steps {
+  display: flex;
+  align-items: center;
+  margin-bottom: var(--space-5);
+  max-width: 200px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.auth-step {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--weight-bold);
+  font-size: var(--text-label);
+  border: 2px solid var(--color-border);
+  transition: all var(--transition-base);
+}
+
+.auth-step.active {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  border-color: var(--color-primary);
+}
+
+.auth-step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--color-border);
+  margin: 0 8px;
+  transition: all var(--transition-base);
+}
+
+.auth-step-line.active {
+  background: var(--color-primary);
+}
+
+.password-meter {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.password-meter__bars {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+}
+
+.password-meter__bar {
+  height: 4px;
+  flex: 1;
+  border-radius: 2px;
+  transition: background var(--transition-fast);
+}
+
+/* ROLE SELECTOR */
+.role-selector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.role-card {
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: var(--color-surface);
+}
+
+.role-card:hover {
+  border-color: var(--color-primary-light);
+  background: var(--color-surface-2);
+}
+
+.role-card.active {
+  border-color: var(--color-primary);
+  background: rgba(31, 78, 95, 0.05); /* very light primary */
+}
+
+.dark-mode .role-card.active {
+  background: rgba(197, 157, 95, 0.1);
+  border-color: var(--color-accent);
+}
+
+.role-card__icon {
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-2);
+  transition: color var(--transition-fast);
+}
+
+.role-card.active .role-card__icon {
+  color: var(--color-primary);
+}
+
+.dark-mode .role-card.active .role-card__icon {
+  color: var(--color-accent);
+}
+
+.role-card__title {
+  font-weight: var(--weight-bold);
+  font-size: var(--text-label);
+  color: var(--color-text-primary);
+  margin-bottom: 4px;
+}
+
+.role-card__desc {
+  font-size: var(--text-meta);
+  color: var(--color-text-secondary);
+  line-height: 1.3;
+}
+
+@media (max-width: 1024px) {
+  .auth-page__brand {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .auth-form-wrapper {
+    padding: var(--space-4);
+    border: none;
+    box-shadow: none;
+    background: transparent;
+  }
+  .auth-page__form-container {
+    padding: 0;
+  }
+}
