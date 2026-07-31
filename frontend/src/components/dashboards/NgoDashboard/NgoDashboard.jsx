@@ -22,15 +22,16 @@ const NgoDashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/pickups'); // Assuming this gets my pickups if I am NGO
+      const res = await api.get('/pickup'); // ✅ Fixed: was /pickups
       const data = res.data.data;
       
       setPickups(data);
       
+      // ✅ Fixed: backend uses `requestStatus` field, not `status`
       setStats({
-        activePickups: data.filter(d => d.status === 'Approved' || d.status === 'In Transit').length,
-        completedPickups: data.filter(d => d.status === 'Completed').length,
-        pendingApprovals: data.filter(d => d.status === 'Pending').length
+        activePickups: data.filter(d => d.requestStatus === 'Approved').length,
+        completedPickups: data.filter(d => d.requestStatus === 'Completed').length,
+        pendingApprovals: data.filter(d => d.requestStatus === 'Pending').length
       });
     } catch (err) {
       console.error(err);
@@ -41,11 +42,12 @@ const NgoDashboard = () => {
 
   const markCompleted = async (pickupId) => {
     try {
-      await api.put(`/pickups/${pickupId}/complete`);
+      // ✅ Fixed: was /pickups/{id}/complete — backend uses PUT /pickup/:id with body
+      await api.put(`/pickup/${pickupId}`, { status: 'Completed' });
       toast.success('Pickup marked as completed!');
       fetchDashboardData();
     } catch (err) {
-      toast.error('Failed to update pickup status');
+      toast.error(err.response?.data?.error || 'Failed to update pickup status');
     }
   };
 
@@ -92,27 +94,26 @@ const NgoDashboard = () => {
           <Table 
             data={pickups}
             columns={[
-              { header: 'Food Item', render: (row) => row.foodDonationId?.foodName || 'Unknown' },
-              { header: 'Provider', render: (row) => row.foodDonationId?.providerId?.organization || 'Unknown' },
-              { header: 'Location', render: (row) => row.foodDonationId?.pickupLocation || 'Unknown' },
+              // ✅ Fixed: backend populates as `foodDonation`, not `foodDonationId`
+              { header: 'Food Item', render: (row) => row.foodDonation?.foodName || 'Unknown' },
+              { header: 'Provider', render: (row) => row.foodDonation?.providerId?.organization || 'Unknown' },
+              { header: 'Location', render: (row) => row.foodDonation?.pickupLocation || 'Unknown' },
               { header: 'Status', render: (row) => (
                   <Badge variant={
-                    row.status === 'Completed' ? 'success' : 
-                    (row.status === 'Approved' ? 'primary' : 
-                    (row.status === 'Rejected' ? 'danger' : 'warning'))
+                    row.requestStatus === 'Completed' ? 'success' : 
+                    (row.requestStatus === 'Approved' ? 'primary' : 
+                    (row.requestStatus === 'Rejected' ? 'danger' : 'warning'))
                   }>
-                    {row.status}
+                    {row.requestStatus}
                   </Badge>
               )},
               { header: 'Action', render: (row) => (
-                  row.status === 'Approved' || row.status === 'In Transit' ? (
+                  row.requestStatus === 'Approved' ? (
                     <Button size="sm" onClick={() => markCompleted(row._id)}>Mark Completed</Button>
+                  ) : row.requestStatus === 'Pending' ? (
+                    <span className="text-muted text-meta"><FiClock /> Waiting approval</span>
                   ) : (
-                    row.status === 'Pending' ? (
-                      <span className="text-muted text-meta"><FiClock /> Waiting approval</span>
-                    ) : (
-                      <span className="text-muted text-meta">No actions</span>
-                    )
+                    <span className="text-muted text-meta">No actions</span>
                   )
               )}
             ]}
@@ -125,3 +126,4 @@ const NgoDashboard = () => {
 };
 
 export default NgoDashboard;
+

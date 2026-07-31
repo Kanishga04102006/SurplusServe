@@ -21,7 +21,7 @@ const AdminDashboard = () => {
     try {
       setLoading(true);
       const [statsRes, usersRes] = await Promise.all([
-        api.get('/admin/dashboard-stats'),
+        api.get('/admin/stats'),                          // ✅ correct backend route
         api.get('/admin/users?limit=5&sort=-createdAt')
       ]);
       setStats(statsRes.data.data);
@@ -47,28 +47,28 @@ const AdminDashboard = () => {
           <div className="stat-card__icon text-primary"><FiUsers /></div>
           <div className="stat-card__content">
             <div className="stat-card__label">Total Users</div>
-            <div className="stat-card__value">{stats?.totalUsers || 0}</div>
+            <div className="stat-card__value">{stats?.usersCount || 0}</div>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-card__icon text-success"><FiBox /></div>
           <div className="stat-card__content">
             <div className="stat-card__label">Active Donations</div>
-            <div className="stat-card__value">{stats?.activeDonations || 0}</div>
+            <div className="stat-card__value">{stats?.availableCount || 0}</div>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-card__icon text-warning"><FiClock /></div>
           <div className="stat-card__content">
             <div className="stat-card__label">Pending Approvals</div>
-            <div className="stat-card__value">{stats?.pendingPickups || 0}</div>
+            <div className="stat-card__value">{stats?.reservedCount || 0}</div>
           </div>
         </div>
         <div className="stat-card">
           <div className="stat-card__icon text-accent"><FiTrendingUp /></div>
           <div className="stat-card__content">
             <div className="stat-card__label">Total Deliveries</div>
-            <div className="stat-card__value">{stats?.totalDeliveries || 0}</div>
+            <div className="stat-card__value">{stats?.deliveredCount || 0}</div>
           </div>
         </div>
       </div>

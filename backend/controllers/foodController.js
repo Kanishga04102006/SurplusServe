@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import FoodDonation from '../models/FoodDonation.js';
 import ActivityLog from '../models/ActivityLog.js';
 import asyncHandler from '../utils/asyncHandler.js';
@@ -159,7 +160,7 @@ export const deleteFoodDonation = asyncHandler(async (req, res) => {
 export const getProviderStats = asyncHandler(async (req, res) => {
   const providerId = req.user.id;
   const stats = await FoodDonation.aggregate([
-    { $match: { providerId: require('mongoose').Types.ObjectId(providerId) } },
+    { $match: { providerId: new mongoose.Types.ObjectId(providerId) } },
     { $group: { _id: '$status', count: { $sum: 1 } } }
   ]);
 

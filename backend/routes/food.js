@@ -1,7 +1,8 @@
 import express from 'express';
 import {
   getFoodDonations, getFoodDonation, getMyDonations,
-  createFoodDonation, updateFoodDonation, deleteFoodDonation
+  createFoodDonation, updateFoodDonation, deleteFoodDonation,
+  getProviderStats
 } from '../controllers/foodController.js';
 import { protect, authorize } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
@@ -29,17 +30,20 @@ const validateFoodDonation = [
 
 // Public routes
 router.get('/', getFoodDonations);
-router.get('/:id', getFoodDonation);
 
-// Protected routes
+// Protected named routes MUST come before /:id to avoid param conflict
 router.get('/my/donations', protect, authorize('Food Provider', 'Admin'), getMyDonations);
+router.get('/stats/me', protect, authorize('Food Provider', 'Admin'), getProviderStats);
+
+// Public parameterized route
+router.get('/:id', getFoodDonation);
 
 router.post(
   '/',
   protect,
   authorize('Food Provider', 'Admin'),
   upload.single('image'),
-  validateFoodDonation,
+  ...validateFoodDonation,
   createFoodDonation
 );
 

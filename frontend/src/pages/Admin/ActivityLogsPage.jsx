@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { FiList, FiDownload, FiFilter } from 'react-icons/fi';
+import { FiList, FiDownload, FiRefreshCw } from 'react-icons/fi';
 import api from '../../services/api';
 import Spinner from '../../components/ui/Spinner';
 import Badge from '../../components/ui/Badge';
@@ -12,45 +12,20 @@ import { format } from 'date-fns';
 const ActivityLogsPage = () => {
   const [logs, setLogs] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const LIMIT = 50;
 
   useEffect(() => {
     fetchLogs();
-  }, []);
+  }, [page]);
 
   const fetchLogs = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/admin/logs?limit=50'); // Needs backend route, assuming it returns recent food/pickups as "logs" or true logs if implemented
-      // Since we don't have a dedicated audit log collection, we will simulate activity logs by fetching recent food donations and pickups and merging them.
-      
-      const [foodRes, pickupsRes] = await Promise.all([
-        api.get('/food?limit=25&sort=-createdAt'),
-        api.get('/pickups?limit=25&sort=-createdAt')
-      ]);
-
-      const foodLogs = foodRes.data.data.map(f => ({
-        id: `f-${f._id}`,
-        action: 'Food Listed',
-        entity: f.foodName,
-        user: f.providerId?.name || 'Unknown',
-        role: 'Food Provider',
-        date: f.createdAt,
-        status: f.status
-      }));
-
-      const pickupLogs = pickupsRes.data.data.map(p => ({
-        id: `p-${p._id}`,
-        action: 'Pickup Requested',
-        entity: p.foodDonationId?.foodName || 'Unknown Item',
-        user: p.ngoId?.name || 'Unknown',
-        role: 'NGO',
-        date: p.createdAt,
-        status: p.status
-      }));
-
-      const combined = [...foodLogs, ...pickupLogs].sort((a, b) => new Date(b.date) - new Date(a.date));
-      setLogs(combined);
-      
+      const res = await api.get(`/admin/logs?limit=${LIMIT}&page=${page}`);
+      setLogs(res.data.data);
+      setTotal(res.data.total || 0);
     } catch (err) {
       toast.error('Failed to load activity logs');
     } finally {
@@ -58,18 +33,23 @@ const ActivityLogsPage = () => {
     }
   };
 
+  const getRoleBadgeVariant = (role) => {
+    if (role === 'Admin') return 'warning';
+    if (role === 'Food Provider') return 'success';
+    if (role === 'NGO') return 'primary';
+    return 'neutral';
+  };
+
   const handleExport = () => {
-    // Basic CSV export logic
-    const headers = ['Date', 'Action', 'Entity', 'User', 'Role', 'Status'];
+    if (!logs.length) return;
+    const headers = ['Date & Time', 'User', 'Role', 'Action'];
     const csvContent = [
       headers.join(','),
       ...logs.map(l => [
-        new Date(l.date).toISOString(),
-        l.action,
-        `"${l.entity}"`,
-        `"${l.user}"`,
-        l.role,
-        l.status
+        format(new Date(l.time), 'yyyy-MM-dd HH:mm:ss'),
+        `"${l.user?.name || 'Unknown'}"`,
+        l.user?.role || '',
+        `"${l.action}"`
       ].join(','))
     ].join('\n');
 
@@ -83,18 +63,20 @@ const ActivityLogsPage = () => {
     document.body.removeChild(link);
   };
 
+  const totalPages = Math.ceil(total / LIMIT);
+
   return (
     <div className="admin-page animate-fade-in">
       <div className="page-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
           <Breadcrumb />
           <h1 className="page-header__title" style={{ marginTop: '8px' }}>Activity Logs</h1>
-          <p className="page-header__subtitle">System-wide audit trail of actions</p>
+          <p className="page-header__subtitle">System-wide audit trail — {total} total entries</p>
         </div>
         
         <div style={{ display: 'flex', gap: '12px' }}>
-          <Button variant="secondary" icon={<FiFilter />}>Filter</Button>
-          <Button icon={<FiDownload />} onClick={handleExport}>Export CSV</Button>
+          <Button variant="secondary" icon={<FiRefreshCw />} onClick={fetchLogs} isLoading={loading}>Refresh</Button>
+          <Button icon={<FiDownload />} onClick={handleExport} disabled={!logs.length}>Export CSV</Button>
         </div>
       </div>
 
@@ -102,22 +84,67 @@ const ActivityLogsPage = () => {
         {loading ? (
           <div style={{ padding: '64px', textAlign: 'center' }}><Spinner /></div>
         ) : (
-          <Table 
-            data={logs}
-            columns={[
-              { header: 'Date & Time', render: (row) => format(new Date(row.date), 'PPp') },
-              { header: 'Action', render: (row) => <span className="font-medium">{row.action}</span> },
-              { header: 'Entity', accessor: 'entity' },
-              { header: 'User', render: (row) => (
-                <div>
-                  <div>{row.user}</div>
-                  <div className="text-meta text-muted">{row.role}</div>
-                </div>
-              )},
-              { header: 'Status', render: (row) => <Badge variant="neutral">{row.status}</Badge> },
-            ]}
-            emptyMessage="No activity logs found."
-          />
+          <>
+            <Table 
+              data={logs}
+              columns={[
+                {
+                  header: 'Date & Time',
+                  render: (row) => (
+                    <span className="text-meta" style={{ whiteSpace: 'nowrap' }}>
+                      {format(new Date(row.time), 'dd MMM yyyy, HH:mm')}
+                    </span>
+                  )
+                },
+                {
+                  header: 'User',
+                  render: (row) => (
+                    <div>
+                      <div style={{ fontWeight: 500 }}>{row.user?.name || 'Unknown'}</div>
+                      <div className="text-meta text-muted">{row.user?.email || ''}</div>
+                    </div>
+                  )
+                },
+                {
+                  header: 'Role',
+                  render: (row) => (
+                    <Badge variant={getRoleBadgeVariant(row.user?.role)}>
+                      {row.user?.role || 'Unknown'}
+                    </Badge>
+                  )
+                },
+                {
+                  header: 'Action',
+                  render: (row) => <span>{row.action}</span>
+                },
+              ]}
+              emptyMessage="No activity logs found."
+            />
+
+            {totalPages > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', padding: '16px', borderTop: '1px solid var(--border)' }}>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page === 1}
+                  onClick={() => setPage(p => p - 1)}
+                >
+                  Previous
+                </Button>
+                <span style={{ display: 'flex', alignItems: 'center', fontSize: '14px', color: 'var(--text-muted)' }}>
+                  Page {page} of {totalPages}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={page === totalPages}
+                  onClick={() => setPage(p => p + 1)}
+                >
+                  Next
+                </Button>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

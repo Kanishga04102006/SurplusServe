@@ -120,7 +120,7 @@ const MapView = () => {
                   <FiBox /> {food.quantity} {food.unit}
                 </div>
                 <div className="popup-meta">
-                  <FiClock /> Expires: {new Date(food.expirationTime).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
+                  <FiClock /> Expires: {new Date(food.expiryAt).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' })}
                 </div>
                 <Button size="sm" onClick={() => navigate(`/food/${food._id}`)} style={{ marginTop: '8px', width: '100%' }}>
                   View Details

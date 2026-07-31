@@ -18,11 +18,13 @@ const validateRequest = [
 
 router.route('/')
   .get(protect, getPickupRequests)
-  .post(protect, authorize('NGO'), validateRequest, createPickupRequest);
+  .post(protect, authorize('NGO'), ...validateRequest, createPickupRequest);
+
+// Named sub-routes MUST come before /:id to avoid param conflict
+router.get('/food/:foodId', protect, getRequestsByDonation);
 
 router.route('/:id')
   .put(protect, updatePickupRequest);
 
-router.get('/food/:foodId', protect, getRequestsByDonation);
-
 export default router;
+

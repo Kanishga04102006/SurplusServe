@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { 
   FiHome, FiGrid, FiMap, FiList, FiSettings, 
-  FiUsers, FiFileText, FiLogOut, FiMenu, FiChevronLeft
+  FiUsers, FiFileText, FiLogOut, FiMenu, FiChevronLeft,
+  FiClock, FiGlobe
 } from 'react-icons/fi';
 import { useAuth } from '../../context/AuthContext';
 import './Sidebar.css';
@@ -19,20 +20,24 @@ const Sidebar = ({ isOpen, isMobile, onClose }) => {
 
   const roleLinks = {
     'Admin': [
-      { path: '/admin', label: 'Dashboard', icon: <FiHome /> },
-      { path: '/admin/users', label: 'Users', icon: <FiUsers /> },
-      { path: '/admin/logs', label: 'Activity Logs', icon: <FiList /> },
-      { path: '/reports', label: 'Reports', icon: <FiFileText /> },
+      { path: '/admin',    label: 'Dashboard',     icon: <FiHome /> },
+      { path: '/admin/users', label: 'Users',       icon: <FiUsers /> },
+      { path: '/admin/logs',  label: 'Activity Logs', icon: <FiList /> },
+      { path: '/reports',  label: 'Reports',       icon: <FiFileText /> },
+      { path: '/network',  label: 'Network',       icon: <FiGlobe /> },
+      { path: '/history',  label: 'History',       icon: <FiClock /> },
     ],
     'Food Provider': [
-      { path: '/provider', label: 'Dashboard', icon: <FiHome /> },
-      { path: '/board', label: 'Live Board', icon: <FiGrid /> },
-      { path: '/map', label: 'Map View', icon: <FiMap /> },
+      { path: '/provider', label: 'Dashboard',     icon: <FiHome /> },
+      { path: '/board',    label: 'Live Board',    icon: <FiGrid /> },
+      { path: '/map',      label: 'Map View',      icon: <FiMap /> },
+      { path: '/history',  label: 'History',       icon: <FiClock /> },
     ],
     'NGO': [
-      { path: '/ngo', label: 'Dashboard', icon: <FiHome /> },
-      { path: '/board', label: 'Available Food', icon: <FiGrid /> },
-      { path: '/map', label: 'Map View', icon: <FiMap /> },
+      { path: '/ngo',      label: 'Dashboard',     icon: <FiHome /> },
+      { path: '/board',    label: 'Available Food', icon: <FiGrid /> },
+      { path: '/map',      label: 'Map View',      icon: <FiMap /> },
+      { path: '/history',  label: 'My Pickups',    icon: <FiClock /> },
     ]
   };
 

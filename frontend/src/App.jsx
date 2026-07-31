@@ -35,6 +35,11 @@ const ReportsPage    = lazy(() => import('./pages/Reports/ReportsPage'));
 const NotFound  = lazy(() => import('./pages/errors/NotFound'));
 const Forbidden = lazy(() => import('./pages/errors/Forbidden'));
 
+// Additional pages
+const Settings        = lazy(() => import('./pages/Settings/Settings'));
+const DonationHistory = lazy(() => import('./pages/History/DonationHistory'));
+const Network         = lazy(() => import('./pages/Network/Network'));
+
 const SuspenseFallback = () => (
   <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', width: '100%' }}>
     <Spinner size="xl" />
@@ -109,6 +114,27 @@ function App() {
               <Route path="/map" element={
                 <RoleRoute allowedRoles={['Food Provider', 'NGO']}>
                   <MapView />
+                </RoleRoute>
+              } />
+
+              {/* ── Settings (all authenticated users) ── */}
+              <Route path="/settings" element={
+                <RoleRoute>
+                  <Settings />
+                </RoleRoute>
+              } />
+
+              {/* ── History (Provider + NGO + Admin) ── */}
+              <Route path="/history" element={
+                <RoleRoute allowedRoles={['Food Provider', 'NGO', 'Admin']}>
+                  <DonationHistory />
+                </RoleRoute>
+              } />
+
+              {/* ── Network Directory (Admin only) ── */}
+              <Route path="/network" element={
+                <RoleRoute allowedRoles={['Admin']}>
+                  <Network />
                 </RoleRoute>
               } />
 

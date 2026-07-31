@@ -130,11 +130,10 @@ foodDonationSchema.index({ assignedNgo: 1, status: 1 });
 foodDonationSchema.index({ expiryAt: 1, status: 1 });
 
 // Pre-save: auto-expire if past expiry
-foodDonationSchema.pre('save', function (next) {
+foodDonationSchema.pre('save', async function () {
   if (this.status === 'Available' && this.expiryAt && this.expiryAt < new Date()) {
     this.status = 'Expired';
   }
-  next();
 });
 
 const FoodDonation = mongoose.model('FoodDonation', foodDonationSchema);

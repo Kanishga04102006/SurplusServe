@@ -42,7 +42,7 @@ const FoodDetail = () => {
   const handleRequestPickup = async () => {
     setRequesting(true);
     try {
-      await api.post('/pickups', { foodDonationId: id, notes: 'Available to pickup immediately.' });
+      await api.post('/pickup', { foodDonationId: id, notes: 'Available to pickup immediately.' });
       toast.success('Pickup request sent successfully');
       setShowConfirm(false);
       fetchFoodDetails(); // Refresh to get updated status

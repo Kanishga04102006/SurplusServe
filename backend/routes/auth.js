@@ -1,5 +1,5 @@
 import express from 'express';
-import { register, login, logout, getMe, updateMe, refreshToken } from '../controllers/authController.js';
+import { register, login, logout, getMe, updateMe, changePassword, refreshToken } from '../controllers/authController.js';
 import { protect } from '../middleware/auth.js';
 import upload from '../middleware/upload.js';
 import { check, validationResult } from 'express-validator';
@@ -23,11 +23,12 @@ const validateRegistration = [
   }
 ];
 
-router.post('/register', validateRegistration, register);
+router.post('/register', ...validateRegistration, register);
 router.post('/login', login);
 router.post('/logout', protect, logout);
 router.post('/refresh', refreshToken);
 router.get('/me', protect, getMe);
 router.put('/me', protect, upload.single('profileImage'), updateMe);
+router.put('/password', protect, changePassword);
 
 export default router;

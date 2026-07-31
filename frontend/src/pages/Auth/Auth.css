@@ -210,14 +210,11 @@
 }
 
 .password-meter {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 6px;
+  padding: 0 2px;
 }
 
 .password-meter__bars {

@@ -112,10 +112,10 @@ const Register = () => {
                 <Input type="email" name="email" label="Email Address" value={formData.email} onChange={handleChange} icon={<FiMail />} required autoComplete="email" />
                 <Input type="text" name="phone" label="Phone Number (10-digit)" value={formData.phone} onChange={handleChange} icon={<FiPhone />} required autoComplete="tel" />
 
-                <div style={{ position: 'relative', marginBottom: formData.password ? '24px' : '0' }}>
+                <div style={{ marginBottom: formData.password ? '24px' : '0' }}>
                   <Input type="password" name="password" label="Password" value={formData.password} onChange={handleChange} icon={<FiLock />} required autoComplete="new-password" />
                   {formData.password && (
-                    <div className="password-meter animate-fade-in">
+                    <div className="password-meter animate-fade-in" style={{ position: 'relative', marginTop: '4px' }}>
                       <div className="password-meter__bars">
                         {[...Array(4)].map((_, i) => (
                           <div key={i} className="password-meter__bar" style={{ background: i < strength ? strengthColors[strength - 1] : 'var(--color-surface-3)' }}></div>

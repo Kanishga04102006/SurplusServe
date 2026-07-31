@@ -3,13 +3,12 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth, getDashboardPath } from '../../context/AuthContext';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
-import { FiMail, FiLock, FiEye, FiEyeOff } from 'react-icons/fi';
+import { FiMail, FiLock } from 'react-icons/fi';
 import './Auth.css';
 
 const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
   const { login } = useAuth();
@@ -63,26 +62,15 @@ const Login = () => {
               autoComplete="email"
             />
 
-            <div style={{ position: 'relative' }}>
-              <Input
-                type={showPassword ? 'text' : 'password'}
-                label="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                icon={<FiLock />}
-                required
-                autoComplete="current-password"
-              />
-              <button
-                type="button"
-                className="btn-icon btn-ghost password-toggle"
-                onClick={() => setShowPassword(!showPassword)}
-                tabIndex="-1"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <FiEyeOff size={18} /> : <FiEye size={18} />}
-              </button>
-            </div>
+            <Input
+              type="password"
+              label="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              icon={<FiLock />}
+              required
+              autoComplete="current-password"
+            />
 
             <div className="auth-options">
               <label className="checkbox-container">

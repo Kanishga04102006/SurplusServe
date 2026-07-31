@@ -156,3 +156,30 @@ export const updateMe = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, user);
 });
+
+// @desc    Change password
+// @route   PUT /api/auth/password
+// @access  Private
+export const changePassword = asyncHandler(async (req, res) => {
+  const { currentPassword, newPassword } = req.body;
+
+  if (!currentPassword || !newPassword) {
+    return sendError(res, 'Please provide current and new password', 400);
+  }
+  if (newPassword.length < 6) {
+    return sendError(res, 'New password must be at least 6 characters', 400);
+  }
+
+  const user = await User.findById(req.user.id).select('+password');
+  const isMatch = await user.matchPassword(currentPassword);
+  if (!isMatch) {
+    return sendError(res, 'Current password is incorrect', 401);
+  }
+
+  user.password = newPassword;
+  await user.save();
+  await ActivityLog.create({ user: req.user.id, action: 'Changed password' });
+
+  return sendSuccess(res, null, 200, { message: 'Password updated successfully' });
+});
+

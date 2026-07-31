@@ -3,6 +3,69 @@ import PickupRequest from '../models/PickupRequest.js';
 import asyncHandler from '../utils/asyncHandler.js';
 import { sendSuccess } from '../utils/responseHandler.js';
 
+// @desc    Generate impact report data (used by ReportsPage)
+// @route   GET /api/reports/impact?days=30
+// @access  Private/Admin
+export const getImpactReport = asyncHandler(async (req, res) => {
+  const days = parseInt(req.query.days) || 30;
+  const since = new Date();
+  since.setDate(since.getDate() - days);
+
+  const matchDelivered = { status: 'Delivered', createdAt: { $gte: since } };
+
+  const [mealsTotals, pickupCount, dailyTrends] = await Promise.all([
+    // Sum up servings from all delivered donations in the period
+    FoodDonation.aggregate([
+      { $match: matchDelivered },
+      {
+        $group: {
+          _id: null,
+          totalMeals: { $sum: { $ifNull: ['$servings', 0] } },
+          totalKg: {
+            $sum: {
+              $cond: [{ $eq: ['$unit', 'kg'] }, '$quantity', 0]
+            }
+          }
+        }
+      }
+    ]),
+
+    // Count completed pickup requests in the period
+    PickupRequest.countDocuments({
+      requestStatus: 'Completed',
+      deliveredAt: { $gte: since }
+    }),
+
+    // Daily breakdown of delivered donations
+    FoodDonation.aggregate([
+      { $match: matchDelivered },
+      {
+        $group: {
+          _id: {
+            $dateToString: { format: '%Y-%m-%d', date: '$createdAt' }
+          },
+          meals: { $sum: { $ifNull: ['$servings', 0] } },
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { _id: 1 } }
+    ])
+  ]);
+
+  const totalsRaw = mealsTotals[0] || { totalMeals: 0, totalKg: 0 };
+  const co2Offset = Math.round(totalsRaw.totalKg * 2.5); // 2.5 kg CO2 per kg of food saved
+
+  return sendSuccess(res, {
+    period: { days, since },
+    totals: {
+      totalMeals: totalsRaw.totalMeals,
+      co2Offset,
+      totalPickups: pickupCount
+    },
+    trends: dailyTrends
+  });
+});
+
 // @desc    Generate summary report data
 // @route   GET /api/reports/summary
 // @access  Private/Admin
@@ -56,3 +119,4 @@ export const getSummaryReport = asyncHandler(async (req, res) => {
 
   return sendSuccess(res, { donationsByCategory, donationsByStatus, donationsByMonth, topProviders });
 });
+

@@ -1,79 +1,199 @@
-import React from 'react';
-import { User, Bell, Palette, Shield } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { FiUser, FiLock, FiSave } from 'react-icons/fi';
+import api from '../../services/api';
+import { useAuth } from '../../context/AuthContext';
+import Input from '../../components/ui/Input';
+import Button from '../../components/ui/Button';
+import Spinner from '../../components/ui/Spinner';
+import Breadcrumb from '../../components/Breadcrumb/Breadcrumb';
+import { toast } from 'react-toastify';
 
-export default function Settings() {
+const Settings = () => {
+  const { user } = useAuth();
+  const [loading, setLoading] = useState(true);
+  const [profile, setProfile] = useState({ name: '', phone: '', organization: '', address: '' });
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const [passwords, setPasswords] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [savingPw, setSavingPw] = useState(false);
+
+  useEffect(() => {
+    const loadProfile = async () => {
+      try {
+        const res = await api.get('/auth/me');
+        const u = res.data.data;
+        setProfile({ name: u.name || '', phone: u.phone || '', organization: u.organization || '', address: u.address || '' });
+      } catch {
+        toast.error('Failed to load profile');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadProfile();
+  }, []);
+
+  const handleProfileSave = async (e) => {
+    e.preventDefault();
+    setSavingProfile(true);
+    try {
+      await api.put('/auth/me', profile);
+      toast.success('Profile updated successfully!');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to update profile');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
+  const handlePasswordSave = async (e) => {
+    e.preventDefault();
+    if (passwords.newPassword !== passwords.confirmPassword) {
+      toast.error('New passwords do not match');
+      return;
+    }
+    if (passwords.newPassword.length < 6) {
+      toast.error('Password must be at least 6 characters');
+      return;
+    }
+    setSavingPw(true);
+    try {
+      await api.put('/auth/password', {
+        currentPassword: passwords.currentPassword,
+        newPassword: passwords.newPassword
+      });
+      toast.success('Password changed successfully!');
+      setPasswords({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Failed to change password');
+    } finally {
+      setSavingPw(false);
+    }
+  };
+
+  if (loading) return <div className="page-loader"><Spinner size="xl" /></div>;
+
   return (
-    <div className="p-8 animate-fade-in max-w-4xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-white mb-1">Account Settings</h1>
-        <p className="text-sm text-dark-muted">Manage your profile, preferences, and system configuration.</p>
+    <div className="animate-fade-in" style={{ maxWidth: '720px', margin: '0 auto', padding: 'var(--space-4) var(--space-4) var(--space-8)' }}>
+      <div className="page-header">
+        <Breadcrumb />
+        <h1 className="page-header__title" style={{ marginTop: '8px' }}>Settings</h1>
+        <p className="page-header__subtitle">Manage your profile and account security</p>
       </div>
 
-      <div className="space-y-6">
-        
-        {/* Profile Settings */}
-        <div className="glass-panel p-6 rounded-2xl border border-dark-border">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <User size={20} className="text-primary-500" /> Profile Information
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-dark-muted mb-1.5 ml-1">Organization Name</label>
-              <input type="text" defaultValue="Hostel Block A Mess" className="w-full bg-dark-bg/50 border border-dark-border rounded-xl py-2 px-4 text-white focus:outline-none focus:border-primary-500" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-dark-muted mb-1.5 ml-1">Email Address</label>
-              <input type="email" defaultValue="mess_a@univ.edu" className="w-full bg-dark-bg/50 border border-dark-border rounded-xl py-2 px-4 text-dark-muted cursor-not-allowed" disabled />
+      {/* PROFILE INFO */}
+      <div className="card" style={{ marginBottom: '24px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+          <div className="avatar" style={{ width: '48px', height: '48px', fontSize: '20px', flexShrink: 0 }}>
+            {user?.name?.charAt(0)?.toUpperCase()}
+          </div>
+          <div>
+            <div className="text-section">{user?.name}</div>
+            <div className="text-meta text-muted">
+              {user?.email} · <span className="badge badge-neutral">{user?.role}</span>
             </div>
           </div>
-          <button className="mt-4 bg-primary-600 hover:bg-primary-500 text-white px-4 py-2 rounded-xl text-sm font-medium smooth-transition">
-            Save Changes
-          </button>
         </div>
 
-        {/* Notifications */}
-        <div className="glass-panel p-6 rounded-2xl border border-dark-border">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <Bell size={20} className="text-orange-500" /> Notification Preferences
-          </h2>
-          <div className="space-y-4">
-            <label className="flex items-center justify-between p-3 bg-dark-bg/50 rounded-xl border border-dark-border cursor-pointer">
-              <div>
-                <p className="text-sm font-medium text-white">Email Alerts</p>
-                <p className="text-xs text-dark-muted">Receive daily summary of donations.</p>
-              </div>
-              <div className="w-10 h-5 bg-primary-500 rounded-full relative">
-                <div className="absolute right-1 top-1 bg-white w-3 h-3 rounded-full"></div>
-              </div>
-            </label>
-            <label className="flex items-center justify-between p-3 bg-dark-bg/50 rounded-xl border border-dark-border cursor-pointer">
-              <div>
-                <p className="text-sm font-medium text-white">Critical Expiry Alerts</p>
-                <p className="text-xs text-dark-muted">Get immediately notified if food is about to expire.</p>
-              </div>
-              <div className="w-10 h-5 bg-primary-500 rounded-full relative">
-                <div className="absolute right-1 top-1 bg-white w-3 h-3 rounded-full"></div>
-              </div>
-            </label>
+        <h3 className="text-label" style={{ marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <FiUser /> Profile Information
+        </h3>
+
+        <form onSubmit={handleProfileSave}>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
+            <Input
+              label="Full Name"
+              value={profile.name}
+              onChange={e => setProfile({ ...profile, name: e.target.value })}
+              required
+            />
+            <Input
+              label="Phone Number"
+              value={profile.phone}
+              onChange={e => setProfile({ ...profile, phone: e.target.value })}
+              required
+            />
           </div>
-        </div>
-
-        {/* Appearance */}
-        <div className="glass-panel p-6 rounded-2xl border border-dark-border">
-          <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
-            <Palette size={20} className="text-purple-500" /> Appearance
-          </h2>
-          <div className="flex gap-4">
-            <button className="flex-1 py-3 bg-dark-bg border-2 border-primary-500 rounded-xl text-white font-medium flex items-center justify-center gap-2">
-              <div className="w-4 h-4 rounded-full bg-dark-card border border-dark-border"></div> Dark Mode
-            </button>
-            <button className="flex-1 py-3 bg-white/5 border border-dark-border rounded-xl text-dark-muted hover:text-white smooth-transition font-medium flex items-center justify-center gap-2 opacity-50 cursor-not-allowed">
-              <div className="w-4 h-4 rounded-full bg-white border border-gray-300"></div> Light Mode (Coming Soon)
-            </button>
+          <div style={{ marginBottom: '16px' }}>
+            <Input
+              label="Organization"
+              value={profile.organization}
+              onChange={e => setProfile({ ...profile, organization: e.target.value })}
+              required
+            />
           </div>
-        </div>
+          <div style={{ marginBottom: '16px' }}>
+            <Input
+              label="Address"
+              value={profile.address}
+              onChange={e => setProfile({ ...profile, address: e.target.value })}
+              required
+            />
+          </div>
 
+          <div className="form-group" style={{ marginBottom: '24px' }}>
+            <label className="form-label" style={{ position: 'static', fontSize: 'var(--text-label)', marginBottom: '6px', display: 'block' }}>
+              Email Address
+            </label>
+            <input
+              type="email"
+              className="form-control"
+              value={user?.email}
+              disabled
+              style={{ opacity: 0.6, cursor: 'not-allowed' }}
+            />
+            <span className="text-meta text-muted" style={{ marginTop: '4px', display: 'block' }}>
+              Email cannot be changed.
+            </span>
+          </div>
+
+          <Button type="submit" icon={<FiSave />} isLoading={savingProfile}>
+            Save Profile
+          </Button>
+        </form>
+      </div>
+
+      {/* CHANGE PASSWORD */}
+      <div className="card">
+        <h3 className="text-label" style={{ marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <FiLock /> Change Password
+        </h3>
+
+        <form onSubmit={handlePasswordSave}>
+          {/* Input with type="password" — eye toggle is built into Input itself */}
+          <div style={{ marginBottom: '16px' }}>
+            <Input
+              label="Current Password"
+              type="password"
+              value={passwords.currentPassword}
+              onChange={e => setPasswords({ ...passwords, currentPassword: e.target.value })}
+              required
+            />
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '24px' }}>
+            <Input
+              label="New Password"
+              type="password"
+              value={passwords.newPassword}
+              onChange={e => setPasswords({ ...passwords, newPassword: e.target.value })}
+              required
+            />
+            <Input
+              label="Confirm New Password"
+              type="password"
+              value={passwords.confirmPassword}
+              onChange={e => setPasswords({ ...passwords, confirmPassword: e.target.value })}
+              required
+            />
+          </div>
+
+          <Button type="submit" variant="secondary" icon={<FiLock />} isLoading={savingPw}>
+            Update Password
+          </Button>
+        </form>
       </div>
     </div>
   );
-}
+};
+
+export default Settings;

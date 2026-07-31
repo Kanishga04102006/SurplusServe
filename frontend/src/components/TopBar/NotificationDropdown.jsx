@@ -27,11 +27,13 @@ const NotificationDropdown = ({ onClose, setUnreadCount }) => {
   const fetchNotifications = async () => {
     try {
       setLoading(true);
-      const res = await api.get(`/notifications?unreadOnly=${filter === 'unread'}`);
-      setNotifications(res.data.data);
-      if (res.data.unreadCount !== undefined) {
-        setUnreadCount(res.data.unreadCount);
-      }
+      const [notifRes, countRes] = await Promise.all([
+        api.get(`/notifications?unreadOnly=${filter === 'unread'}`),
+        api.get('/notifications/unread-count')
+      ]);
+      setNotifications(notifRes.data.data);
+      // ✅ Fixed: sendPaginated doesn't include unreadCount — fetch it from dedicated endpoint
+      setUnreadCount(countRes.data.data?.unreadCount ?? 0);
     } catch (error) {
       console.error(error);
     } finally {

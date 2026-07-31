@@ -18,7 +18,15 @@ const ProviderDashboard = () => {
   // Add Donation Drawer
   const [isAddDrawerOpen, setIsAddDrawerOpen] = useState(false);
   const [addForm, setAddForm] = useState({
-    foodName: '', quantity: '', unit: 'kg', description: '', expirationTime: '', pickupLocation: ''
+    foodName: '',
+    category: 'Cooked Meal',
+    quantity: '',
+    unit: 'kg',
+    description: '',
+    preparedAt: '',
+    expiryAt: '',
+    storageLocation: '',
+    pickupLocation: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -29,7 +37,7 @@ const ProviderDashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/food/my-donations');
+      const res = await api.get('/food/my/donations'); // Fixed: was /food/my-donations
       const data = res.data.data;
       
       setMyDonations(data);
@@ -53,9 +61,25 @@ const ProviderDashboard = () => {
       await api.post('/food', addForm);
       toast.success('Food donation created successfully!');
       setIsAddDrawerOpen(false);
+      setAddForm({
+        foodName: '',
+        category: 'Cooked Meal',
+        quantity: '',
+        unit: 'kg',
+        description: '',
+        preparedAt: '',
+        expiryAt: '',
+        storageLocation: '',
+        pickupLocation: ''
+      });
       fetchDashboardData();
     } catch (err) {
-      toast.error(err.response?.data?.error || 'Failed to create donation');
+      const serverErrors = err.response?.data?.errors;
+      if (serverErrors && serverErrors.length > 0) {
+        toast.error(serverErrors.map(e => e.msg).join('. '));
+      } else {
+        toast.error(err.response?.data?.error || 'Failed to create donation');
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -63,11 +87,11 @@ const ProviderDashboard = () => {
 
   const approvePickup = async (donationId, pickupId) => {
     try {
-      await api.put(`/pickups/${pickupId}/approve`);
+      await api.put(`/pickup/${pickupId}`, { status: 'Approved' });
       toast.success('Pickup approved!');
       fetchDashboardData();
     } catch (err) {
-      toast.error('Failed to approve pickup');
+      toast.error(err.response?.data?.error || 'Failed to approve pickup');
     }
   };
 
@@ -150,6 +174,21 @@ const ProviderDashboard = () => {
             onChange={e => setAddForm({...addForm, foodName: e.target.value})} 
             required 
           />
+
+          <div className="form-group">
+            <label className="form-label">Category</label>
+            <select className="form-control" value={addForm.category} onChange={e => setAddForm({...addForm, category: e.target.value})}>
+              <option value="Cooked Meal">Cooked Meal</option>
+              <option value="Raw Ingredients">Raw Ingredients</option>
+              <option value="Packaged Food">Packaged Food</option>
+              <option value="Baked Goods">Baked Goods</option>
+              <option value="Fruits &amp; Vegetables">Fruits &amp; Vegetables</option>
+              <option value="Beverages">Beverages</option>
+              <option value="Snacks">Snacks</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
           <div style={{ display: 'flex', gap: '12px' }}>
             <Input 
               type="number" 
@@ -160,20 +199,41 @@ const ProviderDashboard = () => {
               required 
             />
             <div className="form-group" style={{ flex: 1 }}>
+              <label className="form-label">Unit</label>
               <select className="form-control" value={addForm.unit} onChange={e => setAddForm({...addForm, unit: e.target.value})}>
                 <option value="kg">kg</option>
+                <option value="g">g</option>
                 <option value="liters">liters</option>
-                <option value="servings">servings</option>
+                <option value="ml">ml</option>
+                <option value="pieces">pieces</option>
                 <option value="packets">packets</option>
+                <option value="boxes">boxes</option>
+                <option value="plates">plates</option>
+                <option value="trays">trays</option>
               </select>
             </div>
           </div>
+
           <Input 
             type="datetime-local" 
-            label="Expiration Time" 
-            value={addForm.expirationTime} 
-            onChange={e => setAddForm({...addForm, expirationTime: e.target.value})} 
+            label="Prepared At" 
+            value={addForm.preparedAt} 
+            onChange={e => setAddForm({...addForm, preparedAt: e.target.value})} 
             floating={false}
+            required 
+          />
+          <Input 
+            type="datetime-local" 
+            label="Expiry Time" 
+            value={addForm.expiryAt} 
+            onChange={e => setAddForm({...addForm, expiryAt: e.target.value})} 
+            floating={false}
+            required 
+          />
+          <Input 
+            label="Storage Location" 
+            value={addForm.storageLocation} 
+            onChange={e => setAddForm({...addForm, storageLocation: e.target.value})} 
             required 
           />
           <Input 
